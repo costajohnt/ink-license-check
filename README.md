@@ -111,9 +111,11 @@ For each package:
      bundler such as esbuild/webpack), detected by finding Ink's hooks in
      **definition** form (e.g. `function useInput(`). A consumer only imports and
      calls the hooks, never defines them, so this distinguishes a real bundle
-     from ordinary usage. This is the only case that owes attribution.
+     from ordinary usage. In minified files, where the hooks are renamed, it
+     looks for the names of Ink's internal renderer elements (`ink-root` and
+     `ink-virtual-text`). This is the only case that owes attribution.
 3. For a bundling package, checks for attribution by scanning the **entire**
-   contents of LICENSE/NOTICE/THIRD_PARTY files and JS files (not just headers,
+   contents of LICENSE/NOTICE/THIRD_PARTY files in any directory and JS files (not just headers,
    so end-of-file bundler legal comments are found). A pass requires Vadym
    (Vadim) Demedes, who is named in every version of Ink's LICENSE; Sindre Sorhus
    (added in Ink 7.x) is reported as an informational note when absent, never as
@@ -123,10 +125,14 @@ A declares/references-only package reports `n/a` (not bundled) and never fails.
 
 ## Known limitations
 
-- **Minified bundles**: definition detection relies on literal Ink identifier
-  names (hook and component definitions), which minifiers rename. A minified
-  bundle that vendors Ink's source will not be flagged. Auditing the
-  unminified build (or the package's published source) is the reliable path.
+- **Minified bundles of Ink 2 and older** are not detected. Those versions have
+  no internal element names, and minifiers rename their hooks.
+- **Compiled binaries** are not scanned. Only `.js`, `.cjs` and `.mjs` files are.
+- **Attribution means a name**: a pass requires "Vadym Demedes" or "Vadim
+  Demedes" in the package (or the handle on a copyright line of a license file).
+  A link to the Ink repository is not a copyright notice.
+- **Size limits**: tarballs over 50 MB, or over 256 MB unpacked, are reported as
+  errors.
 - **Module-map evidence is weak**: a `"ink":` key in a bundler module map
   counts as import evidence, but such files are still definition-scanned
   since webpack inlines vendored source into the same file.
