@@ -231,4 +231,25 @@ describe('extractTgz', () => {
     );
     assert.deepEqual(extractTgz(tgz), []);
   });
+
+  it('stays fast on a GNU long name full of NUL bytes', () => {
+    const longName = Buffer.concat([Buffer.from('package/a.js'), Buffer.alloc(1_000_000), Buffer.from('x')]);
+    const tgz = gzipSync(Buffer.concat([
+      createBlock('././@LongLink', longName, 0x4C),
+      createBlock('package/short.js', Buffer.from('1;', 'utf8')),
+      Buffer.alloc(1024),
+    ]));
+
+    assert.deepEqual(extractTgz(tgz).map((e) => e.name), ['a.js']);
+  });
+
+  it('refuses an entry name longer than the limit', () => {
+    const tgz = gzipSync(Buffer.concat([
+      createBlock('././@LongLink', Buffer.from(`package/${'a'.repeat(5000)}`), 0x4C),
+      createBlock('package/short.js', Buffer.from('1;', 'utf8')),
+      Buffer.alloc(1024),
+    ]));
+
+    assert.throws(() => extractTgz(tgz), /entry name longer than 4096 characters/);
+  });
 });

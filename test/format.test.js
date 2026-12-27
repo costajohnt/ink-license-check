@@ -80,6 +80,23 @@ describe('formatReport', () => {
     assert.match(out, /## Violations/);
     assert.match(out, /## Uses Ink via dependency \(not bundled\)/);
     // The n/a package appears in the dependency-only table, not as a violation.
-    assert.match(out, /\| dep-cli \|/);
+    assert.match(out, /\| `dep-cli` \|/);
+  });
+
+  it('keeps file names from breaking the table, adding markup or pinging people', () => {
+    const hostile = { ...passBundled, attribution: { ...passBundled.attribution, locations: ['a|b`@someone\n# LICENSE'] } };
+    const out = formatReport([hostile], { version: '1.1.0' });
+    assert.ok(out.includes('| `a\\|b\'@someone\\u000a# LICENSE` |'));
+  });
+});
+
+describe('untrusted text', () => {
+  it('prints terminal control and bidi characters as visible escapes', () => {
+    const esc = String.fromCodePoint(27);
+    const bidi = String.fromCodePoint(0x202E);
+    const hostile = { ...failBundled, inkDetection: { ...failBundled.inkDetection, evidence: [`found in ${esc}[2K${bidi}a.js`] } };
+    const out = formatText([hostile], { version: '1.1.0' });
+    assert.ok(out.includes('Evidence: found in \\u001b[2K\\u202ea.js'));
+    assert.ok(!out.includes(bidi));
   });
 });
