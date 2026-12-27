@@ -258,4 +258,31 @@ describe('detectInk', () => {
       assert.equal(result.dependencyType, 'bundled');
     });
   });
+
+  describe('minified bundles', () => {
+    // The shape esbuild --minify gives Ink's renderer: every name is short, only
+    // the strings are left.
+    const MINIFIED = 'var a=b=>{let c=d("ink-root");return e?"ink-virtual-text":"ink-text"};';
+
+    it('detects Ink by the names of its internal elements', () => {
+      const result = detectInk([pkgJson(), entry('dist/cli.js', MINIFIED)]);
+      assert.equal(result.bundlesInk, true);
+      assert.equal(result.confidence, 'bundled');
+      assert.deepEqual(result.definedInkIds, []);
+      assert.ok(result.evidence.some((e) => e.includes('renderer element names found in dist/cli.js')));
+    });
+
+    it('detects them next to a live import of ink', () => {
+      const result = detectInk([entry('dist/cli.js', `import{Box}from"ink";${MINIFIED}`)]);
+      assert.equal(result.bundlesInk, true);
+    });
+
+    it('needs all the names in one file', () => {
+      const result = detectInk([
+        entry('a.js', 'h("ink-root")'),
+        entry('b.js', 'h("ink-virtual-text")'),
+      ]);
+      assert.equal(result.bundlesInk, false);
+    });
+  });
 });

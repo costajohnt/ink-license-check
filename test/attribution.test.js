@@ -154,5 +154,22 @@ describe('checkAttribution', () => {
       ]);
       assert.equal(result.hasAttribution, false);
     });
+
+    it('does not take a link to the Ink repository as attribution', () => {
+      // This link is in an error message of Ink itself, so every bundle has it.
+      const result = checkAttribution([
+        entry('dist/cli.js', 'throw Error("see https://github.com/vadimdemedes/ink/#israwmodesupported")'),
+        entry('dist/THIRD_PARTY.txt', 'https://github.com/vadimdemedes/ink'),
+      ]);
+      assert.equal(result.hasAttribution, false);
+    });
+
+    for (const name of ['dist/cli.js.LICENSE.txt', 'vendor/licenses/ink.txt', 'dist/ThirdPartyNotices.txt', 'node_modules/ink/license']) {
+      it(`reads the license file ${name}`, () => {
+        const result = checkAttribution([entry(name, BOTH)]);
+        assert.equal(result.hasAttribution, true);
+        assert.deepEqual(result.foundIn, [name]);
+      });
+    }
   });
 });

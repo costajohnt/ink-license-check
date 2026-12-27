@@ -205,4 +205,30 @@ describe('extractTgz', () => {
     assert.equal(entries.length, 1);
     assert.ok(entries[0].name.endsWith('.mjs'));
   });
+
+  it('rejects a negative entry size instead of looping forever', () => {
+    const block = createBlock('package/a.js', Buffer.from('1;', 'utf8'));
+    block.write('-0000001000\0', 124, 12, 'utf8');
+    const tgz = gzipSync(Buffer.concat([block, Buffer.alloc(1024)]));
+
+    assert.throws(() => extractTgz(tgz), /Invalid octal value in tar header/);
+  });
+
+  it('rejects a size field with characters that are not octal digits', () => {
+    const block = createBlock('package/a.js', Buffer.from('1;', 'utf8'));
+    block.write('0000000002x\0', 124, 12, 'utf8');
+    const tgz = gzipSync(Buffer.concat([block, Buffer.alloc(1024)]));
+
+    assert.throws(() => extractTgz(tgz), /Invalid octal value in tar header/);
+  });
+
+  it('refuses a tarball that unpacks to more than the limit', () => {
+    const tgz = gzipSync(Buffer.alloc(1024 * 1024));
+
+    assert.throws(
+      () => extractTgz(tgz, { maxUnpackedSize: 64 * 1024 }),
+      /unpacks to more than the limit of 65536 bytes/,
+    );
+    assert.deepEqual(extractTgz(tgz), []);
+  });
 });
