@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.1.5](https://github.com/costajohnt/ink-license-check/compare/v1.1.4...v1.1.5) (2026-12-27)
+
+
+### Bug Fixes
+
+* keep hostile packages from hanging the tool or altering its output ([#17](https://github.com/costajohnt/ink-license-check/issues/17)) ([67e4939](https://github.com/costajohnt/ink-license-check/commit/67e49391776bb0800735da15167c16b61b1aee6c))
+
 ## [1.1.4](https://github.com/costajohnt/ink-license-check/compare/v1.1.3...v1.1.4) (2026-12-27)
 
 
