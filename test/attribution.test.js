@@ -171,5 +171,10 @@ describe('checkAttribution', () => {
         assert.deepEqual(result.foundIn, [name]);
       });
     }
+
+    it('stays fast on a line that repeats "copyright"', () => {
+      const result = checkAttribution([entry('LICENSE', 'copyright '.repeat(300_000))]);
+      assert.equal(result.hasAttribution, false);
+    });
   });
 });

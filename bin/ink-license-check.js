@@ -7,6 +7,7 @@ import { getPackageMetadata, downloadTarball, getDownloadCount, parsePackageSpec
 import { extractTgz } from '../lib/tar.js';
 import { detectInk } from '../lib/detect.js';
 import { applyDownloadThreshold, classify, errorResult, exitCode, mapWithConcurrency } from '../lib/check.js';
+import { clean } from '../lib/sanitize.js';
 import { formatText, formatJson, formatReport } from '../lib/format.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -125,7 +126,7 @@ async function checkPackage(arg, flags) {
       } catch (dlErr) {
         downloadsError = dlErr.message;
         const kept = flags.minDownloads != null ? ' (kept in results; --min-downloads could not be applied)' : '';
-        console.error(`Warning: could not fetch downloads for ${packageName}: ${dlErr.message}${kept}`);
+        console.error(`Warning: could not fetch downloads for ${packageName}: ${clean(dlErr.message)}${kept}`);
       }
     }
 
@@ -142,7 +143,7 @@ async function checkPackage(arg, flags) {
       return errorResult(arg, 'error', `Version or tag "${spec}" not found on npm (use an exact version or a dist-tag)`);
     }
 
-    console.error(`Warning: failed to check ${arg}: ${err.message}`);
+    console.error(`Warning: failed to check ${clean(arg)}: ${clean(err.message)}`);
     return errorResult(arg, 'error', err.message);
   }
 }
