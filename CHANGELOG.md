@@ -3,6 +3,13 @@
 All notable changes to this project are documented here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [1.1.4](https://github.com/costajohnt/ink-license-check/compare/v1.1.3...v1.1.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* detect Ink in minified bundles and stop counting links as attribution ([#15](https://github.com/costajohnt/ink-license-check/issues/15)) ([9067758](https://github.com/costajohnt/ink-license-check/commit/906775843b918764c9c9b801485a94e910344c46))
+
 ## [1.1.3](https://github.com/costajohnt/ink-license-check/compare/v1.1.2...v1.1.3) (2026-12-27)
 
 
