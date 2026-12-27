@@ -8,7 +8,7 @@ See the [related discussion](https://github.com/vadimdemedes/ink/discussions/924
 
 ## Install
 
-This package is not published to npm yet. Install it from GitHub.
+This tool is distributed through GitHub only. It is not on npm.
 
 Run directly without installing:
 
