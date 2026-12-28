@@ -151,6 +151,14 @@ describe('CLI', () => {
   it('--min-downloads without value exits 2', async () => {
     const { exitCode, stderr } = await run(['ink', '--min-downloads']);
     assert.equal(exitCode, 2);
-    assert.ok(stderr.includes('requires a numeric value'));
+    assert.ok(stderr.includes('requires a whole number'));
   });
+
+  for (const args of [['--min-downloads='], ['--min-downloads', ''], ['--min-downloads=-5'], ['--min-downloads', '-5'], ['--min-downloads=1.5'], ['--min-downloads=10=5']]) {
+    it(`rejects ${JSON.stringify(args)}`, async () => {
+      const { exitCode, stderr } = await run(['ink', ...args]);
+      assert.equal(exitCode, 2);
+      assert.ok(stderr.includes('requires a whole number'));
+    });
+  }
 });

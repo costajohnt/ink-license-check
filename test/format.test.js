@@ -38,6 +38,18 @@ describe('formatText', () => {
     assert.match(out, /1 violation found/);
   });
 
+  it('does not call a package without Ink a pass', () => {
+    const noInk = {
+      package: 'plain-pkg', version: '1.0.0', usesInk: false, inkDetection: null,
+      attribution: null, downloads: null, status: 'none', error: null,
+    };
+    const out = formatText([noInk]);
+    assert.match(out, /none {2}plain-pkg@1\.0\.0/);
+    assert.doesNotMatch(out, /PASS/);
+    assert.match(formatReport([noInk]), /\| Does not use Ink \| 1 \|/);
+    assert.deepEqual(JSON.parse(formatJson([noInk])).summary, { total: 1, pass: 0, fail: 0, na: 0, none: 1, skip: 0, error: 0 });
+  });
+
   it('does not claim a clean run when a package could not be checked', () => {
     const notFound = {
       package: 'misspelled-pkg', version: null, usesInk: false, inkDetection: null,

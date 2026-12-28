@@ -20,9 +20,9 @@ function classifyEntries(entries, downloads = null) {
 }
 
 describe('classify', () => {
-  it('pass: does not use ink', () => {
+  it('none: does not use ink', () => {
     const r = classifyEntries([pkg(), entry('index.js', 'console.log(1);')]);
-    assert.equal(r.status, 'pass');
+    assert.equal(r.status, 'none');
     assert.equal(r.usesInk, false);
     assert.equal(r.error, null);
   });
@@ -68,8 +68,8 @@ describe('exitCode', () => {
     assert.equal(exitCode([{ status: 'pass' }, { status: 'error' }]), 2);
   });
 
-  it('returns 0 for only pass / na / skip', () => {
-    assert.equal(exitCode([{ status: 'pass' }, { status: 'na' }, { status: 'skip' }]), 0);
+  it('returns 0 for only pass / none / na / skip', () => {
+    assert.equal(exitCode([{ status: 'pass' }, { status: 'none' }, { status: 'na' }, { status: 'skip' }]), 0);
   });
 
   it('prioritizes a violation over an error (exit 1)', () => {
