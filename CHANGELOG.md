@@ -3,6 +3,17 @@
 All notable changes to this project are documented here. The format is loosely
 based on [Keep a Changelog](https://keepachangelog.com/).
 
+## [2.0.0](https://github.com/costajohnt/ink-license-check/compare/v1.1.5...v2.0.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* packages without Ink have the status none instead of pass in the JSON output, and Node.js 20 or later is required.
+
+### Bug Fixes
+
+* close the remaining low-severity audit items ([#19](https://github.com/costajohnt/ink-license-check/issues/19)) ([9c375ad](https://github.com/costajohnt/ink-license-check/commit/9c375ada24c409f16ede9c46c5b6e24369f6640a))
+
 ## [1.1.5](https://github.com/costajohnt/ink-license-check/compare/v1.1.4...v1.1.5) (2026-12-27)
 
 
