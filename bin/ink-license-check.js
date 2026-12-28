@@ -36,6 +36,15 @@ Examples:
   ink-license-check pkg-a pkg-b --report --min-downloads 100000
 `.trim();
 
+function parseMinDownloads(val) {
+  // Digits only: Number('') is 0, so an empty value would turn the filter off.
+  if (!/^\d+$/.test(val ?? '')) {
+    console.error(`--min-downloads requires a whole number\n\n${USAGE}`);
+    process.exit(2);
+  }
+  return Number(val);
+}
+
 function parseArgs(argv) {
   const args = argv.slice(2);
   const packages = [];
@@ -55,12 +64,7 @@ function parseArgs(argv) {
         flags.downloads = true;
         break;
       case '--min-downloads': {
-        const val = args[++i];
-        if (!val || Number.isNaN(Number(val))) {
-          console.error(`--min-downloads requires a numeric value\n\n${USAGE}`);
-          process.exit(2);
-        }
-        flags.minDownloads = Number(val);
+        flags.minDownloads = parseMinDownloads(args[++i]);
         flags.downloads = true;
         break;
       }
@@ -76,12 +80,7 @@ function parseArgs(argv) {
         break;
       default:
         if (arg.startsWith('--min-downloads=')) {
-          const val = arg.split('=')[1];
-          if (Number.isNaN(Number(val))) {
-            console.error(`--min-downloads requires a numeric value\n\n${USAGE}`);
-            process.exit(2);
-          }
-          flags.minDownloads = Number(val);
+          flags.minDownloads = parseMinDownloads(arg.slice('--min-downloads='.length));
           flags.downloads = true;
         } else if (arg.startsWith('-')) {
           console.error(`Unknown option: ${arg}\n\n${USAGE}`);

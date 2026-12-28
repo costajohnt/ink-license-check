@@ -191,19 +191,27 @@ describe('extractTgz', () => {
     assert.equal(entries[0].data.toString(), content);
   });
 
-  it('applies a PAX global (g) path default', () => {
-    const longPath = `package/${'b'.repeat(150)}.mjs`;
-    const paxData = Buffer.from(paxRecord('path', longPath), 'utf8');
+  it('ignores a path in a PAX global (g) header', () => {
+    const paxData = Buffer.from(paxRecord('path', 'package/same.js'), 'utf8');
 
     const tar = Buffer.concat([
       createBlock('pax_global_header', paxData, 0x67), // 'g'
-      createBlock(longPath.slice(0, 100), Buffer.from('1;', 'utf8'), 0x30),
+      createBlock('package/package.json', Buffer.from('{}', 'utf8')),
+      createBlock('package/LICENSE', Buffer.from('MIT', 'utf8')),
       Buffer.alloc(1024),
     ]);
-    const entries = extractTgz(gzipSync(tar));
 
-    assert.equal(entries.length, 1);
-    assert.ok(entries[0].name.endsWith('.mjs'));
+    assert.deepEqual(extractTgz(gzipSync(tar)).map((e) => e.name), ['package.json', 'LICENSE']);
+  });
+
+  it('rejects a base-256 size field', () => {
+    const block = createBlock('package/a.js', Buffer.from('1;', 'utf8'));
+    block.fill(0, 124, 136);
+    block[124] = 0x80;
+    block[135] = 2;
+    const tgz = gzipSync(Buffer.concat([block, Buffer.alloc(1024)]));
+
+    assert.throws(() => extractTgz(tgz), /Invalid octal value in tar header/);
   });
 
   it('rejects a negative entry size instead of looping forever', () => {

@@ -8,7 +8,8 @@ See the [related discussion](https://github.com/vadimdemedes/ink/discussions/924
 
 ## Install
 
-This tool is distributed through GitHub only. It is not on npm.
+This tool is distributed through GitHub only. It is not on npm. It needs Node.js
+20 or later.
 
 Run directly without installing:
 
@@ -94,6 +95,14 @@ JSON output for scripting:
 $ ink-license-check some-package --json
 ```
 
+Each result has a `status`:
+
+- `none`: no Ink found in the package
+- `na`: uses Ink but does not bundle it, so no attribution is owed
+- `pass`: bundles Ink and includes the attribution
+- `fail`: bundles Ink without the attribution
+- `error`: the package could not be checked
+
 ## How It Works
 
 For each package:
@@ -139,7 +148,7 @@ A declares/references-only package reports `n/a` (not bundled) and never fails.
 
 ## Exit Codes
 
-- `0` — no violations found (includes `n/a` dependency-only packages)
+- `0` — no violations found (includes packages without Ink and `n/a` dependency-only packages)
 - `1` — one or more violations found
 - `2` — usage error or package check failures (a package, version or tag not found on npm, network errors, etc.), including a download count that could not be fetched while `--min-downloads` is set (the package is kept in the results rather than dropped)
 
